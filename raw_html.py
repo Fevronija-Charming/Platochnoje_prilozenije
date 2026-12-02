@@ -13,7 +13,7 @@ autorize_page ="""
         <h3>Что надобно, мой Господин?</h3>
         </header>
         <img
-    src="static/gamajun.JPG"
+    src="static/gamajun.jpg"
     alt="Гамаюн"
     width="300"
     height="450"

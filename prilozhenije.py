@@ -104,7 +104,7 @@ from fastapi import Query
 import bcrypt
 import uuid
 @app.post("/adminkamain", summary="admin",tags=["admin"],response_class=HTMLResponse)
-async def adminka_main():
+def adminka_main():
     return adminka_main
 @app.get("/admin", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def admin_panel_vhod():

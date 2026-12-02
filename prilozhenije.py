@@ -2,6 +2,8 @@ import asyncio
 from io import BytesIO
 from urllib import request
 import datetime
+from urllib.parse import uses_netloc
+
 import pandas as pd
 from colorama import *
 from fastapi import FastAPI, UploadFile, File
@@ -14,6 +16,9 @@ from pydantic import BaseModel, Field, ValidationError
 from dotenv import find_dotenv, load_dotenv
 import os
 from tokenize import String
+
+from websockets.legacy.server import HTTPResponse
+
 load_dotenv(find_dotenv())
 #заяц включен
 from faststream.rabbit.fastapi import RabbitBroker, RabbitRouter
@@ -30,8 +35,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sess
 from psycopg2.errors import *
 engine = create_async_engine(os.getenv("DBURL"),echo=True,max_overflow=5,pool_size=5)
 session_factory = async_sessionmaker(bind=engine,class_=AsyncSession,expire_on_commit=False)
-from datamodels import Base,Otzyvy,Platoky,Symboly,Banda,Posechenije,Users
-from datamodels import Platok_Schema,Symbol_Schema,Banda_Schema,User_To_Action
+from datamodels import Base,Otzyvy,Platoky,Symboly,Banda,Posechenije,Users, Publikacija,Seanss
+from datamodels import Platok_Schema,Symbol_Schema,Banda_Schema,User_To_Action,Publikacija_Schema
 @app.get("/ban", summary="root",tags=["DEBUG"])
 def user_to_ban(user_to_ban: Annotated[User_To_Action,Depends()]):
     import psycopg2 as ps
@@ -90,6 +95,53 @@ async def create_tradicii(symbol: Annotated[Symbol_Schema, Depends()]):
 @app.get("/root", summary="root",tags=["DEBUG"])
 def root():
     return {"message": "Здарова, начальник!!!"}
+from raw_html import autorize_page, wrong_password, adminka_main
+from fastapi.responses import HTMLResponse
+from fastapi.responses import RedirectResponse
+from fastapi import Response
+from fastapi import Form
+from fastapi import Query
+import bcrypt
+import uuid
+@app.post("/adminkamain", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def adminka_main():
+    return adminka_main
+@app.get("/admin", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def admin_panel_vhod():
+    return autorize_page
+@app.post("/wrong_password", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def admin_panel_vhod():
+    return wrong_password
+@app.post("/authorize", summary="admin",tags=["admin"])
+async def authorization(Username: str = Form(),Password: str = Form()):
+    session = session_factory()
+    async with (session):
+        query0 = select(Users).where(Users.Никнейм == Username)
+        result0 = await session.execute(query0)
+        polzovatel_DB = result0.scalars().first()
+        if polzovatel_DB is None:
+            return RedirectResponse(url="/wrong_password")
+        else:
+            query00 = select(Users.ОтпечатокПароля).where(Users.Никнейм == Username)
+            result00 = await session.execute(query00)
+            password_DB = result00.scalars().all()[0]
+            hash_etal = password_DB.encode("utf-8")
+            password_bytes = Password.encode("utf-8")
+            is_correct = bcrypt.checkpw(password_bytes, hash_etal)
+            if is_correct:
+                query000 = select(Users.Разрешение).where(Users.Никнейм == Username)
+                result000 = await session.execute(query000)
+                user_status = result000.scalars().all()[0]
+                if user_status == "Активен":
+                    x_custom_header=uuid.uuid4()
+                    workseanss=Seanss(Имя_Пользователя=Username,Сессия=str(x_custom_header))
+                    session.add(workseanss)
+                    await session.commit()
+                    await session.close()
+                    return RedirectResponse(url="/adminkamain")
+            else:
+                await session.close()
+                return RedirectResponse(url="/wrong_password")
 #ВВОД СТАРОГО ОБРАЗЦА С PYDANTIC БЕЗ ЗАВИСИМОСТЕЙ
 #@app.post("/platoky_dict2", summary="Platok",tags=["Platok"])
 #async def create_platok_dict(id: int,avtor_platka: str,nazvanije_platka: str,kolorit_1: str,kolorit_2: str,kolorit_3: str,
@@ -345,6 +397,14 @@ async def root(Название_платка: str):
 #ВВОД ДАННЫХ ПЛАТКА
 #@app.post("/platoky_vvod", summary="Platok",tags=["Platok"]
 #кролмк включен
+@router.post("/publikacija_vvod", summary="Publikacija",tags=["Publikacija"])
+async def insert_publikacija(publikacija: Annotated[Publikacija_Schema,Depends()]):
+    session=session_factory()
+    publikacija_eksemp=Publikacija(Заголовок=publikacija.Заголовок,Тематика=publikacija.Тематика,Текст=publikacija.Текст)
+    session.add(publikacija_eksemp)
+    await session.commit()
+    await session.close()
+    return publikacija
 @router.post("/platoky_vvod", summary="Platok",tags=["Platok"])
 async def insert_platky(platok: Annotated[Platok_Schema,Depends()]):
     session=session_factory()
@@ -545,7 +605,7 @@ async def create_platky():
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 async def main():
-    #await create_platky()
+    await create_platky()
     #init(autoreset=True)
     uvicorn.run("prilozhenije:app", reload=True, port=8000)
 #@app.middleware("http")
@@ -567,6 +627,10 @@ async def main():
         #async with broker:
             #await broker.publish(message=f"{message}", queue="PLATOKY")
         #return response
+from fastapi.staticfiles import StaticFiles
+app.mount("/static", StaticFiles(directory="static"), name="static")
+from fastapi.middleware.cors import CORSMiddleware
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],expose_headers="*")
 #ЗАЯЦ ВКЛЮЧЕН
 #from utils import photo
 app.include_router(router)

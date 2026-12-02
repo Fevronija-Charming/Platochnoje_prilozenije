@@ -3,6 +3,11 @@ from sqlalchemy import  DateTime, String, Float, Column, Integer, func,Text, BIG
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 class Base(DeclarativeBase):
     pass
+class Seanss(Base):
+    __tablename__ = "Сеансы"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Имя_Пользователя: Mapped[str] = mapped_column(String(128), nullable=False)
+    Сессия: Mapped[str] = mapped_column(String(256), nullable=False)
 class Posechenije(Base):
     __tablename__ = "Журнал_Посещений"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, nullable=False)
@@ -142,3 +147,14 @@ class Banda_Schema(BaseModel):
     Ссылка_На_Яндекс_Дзен: str = Field(min_length=5, max_length=75)
     Ссылка_На_Сайт: str = Field(min_length=5, max_length=75)
     Адрес_Деятельности: str = Field(min_length=5, max_length=75)
+class Publikacija(Base):
+    __tablename__="Публикация"
+    id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Заголовок: Mapped[str]=mapped_column(String(128), nullable=False)
+    Тематика: Mapped[str]=mapped_column(String(128), nullable=False)
+    Текст: Mapped[str] = mapped_column(Text, nullable=False)
+    Количество_Лайков: Mapped[int]=mapped_column(default=0)
+class Publikacija_Schema(BaseModel):
+    Заголовок: str = Field(min_length=5, max_length=128)
+    Тематика: str = Field(min_length=5, max_length=128)
+    Текст: str = Field(min_length=128, max_length=6000)

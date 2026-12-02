@@ -84,6 +84,7 @@ typing-inspection==0.4.2
 typing_extensions==4.15.0
 tzdata==2025.3
 uvicorn==0.40.0
+uuid==1.30
 watchfiles==1.2.0
 websockets==16.1.1
 yarl==1.22.0

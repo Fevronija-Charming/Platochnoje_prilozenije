@@ -173,11 +173,15 @@ class Merki(BaseModel):
 data_merki=[Merki(Название_Мерки="Длина изделия по спинке",Описание="""В одиночку на самом себе замеряется от 7-го позвонка, 
 опуская нить с тяжелым грузиком до звука падения этого грузика об пол; на другом человеке замеряется от ключной выемки до
 пола. Следует учесть, что оптимальное расстояние от нижнего подола изделия до пола 3-5 см.""",Фотография="Семён Рыжов"),
-            Merki(Название_Мерки="Окружность груди", Описание="""Замеряется на глубоком вдохе, окружность ведётся по самой высокой точке груди """,
-                  Фотография="ыыыы"),
+Merki(Название_Мерки="Окружность груди", Описание="""Замеряется на глубоком вдохе, окружность ведётся по самой высокой точке груди""",
+Фотография="ыыыы"),
 Merki(Название_Мерки="Высота груди", Описание="""ыыыы""",
                   Фотография="ыыыы"),
+Merki(Название_Мерки="Высота бедёр", Описание="""ыыыы""",
+                  Фотография="ыыыы"),
 Merki(Название_Мерки="Надгрудный объём", Описание="""ыыыы""",
+                  Фотография="ыыыы"),
+Merki(Название_Мерки="Подгрудный объём", Описание="""ыыыы""",
                   Фотография="ыыыы"),
 Merki(Название_Мерки="Высота спинки до талии", Описание="""ыыыы""",
                   Фотография="ыыыы"),
@@ -196,7 +200,7 @@ Merki(Название_Мерки="Высота бедра", Описание=""
 async def otris_merki():
     return components.Page(components=
                             [components.Heading(text="Таблица данных по меркам",level=1),
-                            components.Table(data=data_platoky,columns=[DisplayLookup(field="Название_Мерки",title="Название_Мерки",mode=DisplayMode.markdown),
+                            components.Table(data=data_merki,columns=[DisplayLookup(field="Название_Мерки",title="Название_Мерки",mode=DisplayMode.markdown),
                                                                         DisplayLookup(field="Описание",title="Описание",mode=DisplayMode.markdown),
                                                                         DisplayLookup(field="Фотография",title="Фотография",
                                                                                       mode=DisplayMode.markdown)
@@ -1837,6 +1841,38 @@ from templates import uzor_hudozhnika17, uzor_hudozhnika18,uzor_hudozhnika19, uz
 from templates import uzor_hudozhnika22, uzor_hudozhnika23,uzor_hudozhnika24, uzor_hudozhnika25,  uzor_hudozhnika26
 #,,uzor_hudozhnika10,uzor_hudozhnika11)
 #hudozhik_23, hudozhik_24, hudozhik_25
+@gamajun.get("/api/mikroblog",response_model=FastUI,response_model_exclude_none=True)
+async def otris_mikroblog():
+    elementy_bloga = []
+    page_title = components.PageTitle(text="Платочный микроблог")
+    elementy_bloga.append(page_title)
+    import psycopg2 as ps
+    connection = ps.connect(host=os.getenv("DBHOST"), database=os.getenv("DBNAME"), user=os.getenv("DBUSERNAME"),
+                            password=os.getenv("DBPASSWORD"), port=os.getenv("DBPORT"))
+    # создание интерфейса для sql запроса
+    cursor = connection.cursor()
+    zapros = "SELECT * FROM Публикация ORDER BY ID ASC;"
+    cursor.execute(zapros)
+    while True:
+        next_row = cursor.fetchone()
+        if next_row:
+            rjad=[]
+            for element in next_row:
+                rjad.append(element)
+            zagolov_post=rjad[1]
+            tekst_post = rjad[3]
+            publikacija = components.Div(components=[components.Heading(text=str(zagolov_post), level=2),
+                                                   components.Paragraph(text=str(tekst_post))])
+            elementy_bloga.append(publikacija)
+        else:
+            break
+    cursor.close()
+    connection.close()
+    # return components.Page(components=[components.PageTitle(text="Платочный микроблог"),
+    # components.Heading(text=str(zagolov_post),level=2),
+    # components.Paragraph(text=str(tekst_post)),
+    # ],class_name="fs-3")
+    return elementy_bloga
 foto_hudozhniki_telegr=[]
 data_uzory_12=[
     Uzory_Kisti_Hudozhnika(Название_Узора="Финист-ясный сокол(1985)",

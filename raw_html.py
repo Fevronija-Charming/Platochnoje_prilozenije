@@ -143,7 +143,7 @@ adminka_main="""
 <body>
 <div class="input_field">
    <h1>БОЖИЕЙ ПОМОЩИ</h1>
-</div
+</div>
 </body>
 <style>
 .input_field {
@@ -154,7 +154,7 @@ font-family: "Ponomar";
 font-size: 20px;
 border-radius: 10px;
 margin-bottom: 15px;
-}
+}   
 </style>
 <script>
 alert("БОЖИЕЙ ПОМОЩИ НА ДЕНЬ!!!!")

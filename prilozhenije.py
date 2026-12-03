@@ -97,15 +97,21 @@ def root():
     return {"message": "Здарова, начальник!!!"}
 from raw_html import autorize_page, wrong_password, adminka_main
 from fastapi.responses import HTMLResponse
+from starlette.responses import HTMLResponse as htmlresponse
 from fastapi.responses import RedirectResponse
 from fastapi import Response
 from fastapi import Form
 from fastapi import Query
+from fastapi import Request
+from fastapi.templating import Jinja2Templates
+app = FastAPI()
+templates = Jinja2Templates(directory="templates")
 import bcrypt
 import uuid
-@app.post("/adminkamain", summary="admin",tags=["admin"],response_class=HTMLResponse)
-def adminka_main():
-    return adminka_main
+@app.post("/adminkamain", summary="admin",tags=["admin"],response_class=htmlresponse)
+async def adminka_main(request: Request,username: Annotated[str,Query()],x_custom_header: Annotated[str,Query()]):
+    print(username,x_custom_header)
+    return templates.TemplateResponse(request=request,name="adminka_main.html")
 @app.get("/admin", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def admin_panel_vhod():
     return autorize_page
@@ -138,7 +144,7 @@ async def authorization(Username: str = Form(),Password: str = Form()):
                     session.add(workseanss)
                     await session.commit()
                     await session.close()
-                    return RedirectResponse(url="/adminkamain")
+                    return RedirectResponse(url=f"/adminkamain/?username={Username}&x_custom_header={x_custom_header}")
             else:
                 await session.close()
                 return RedirectResponse(url="/wrong_password")

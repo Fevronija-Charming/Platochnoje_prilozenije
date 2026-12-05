@@ -611,7 +611,7 @@ async def create_platky():
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
 async def main():
-    await create_platky()
+    #await create_platky()
     #init(autoreset=True)
     uvicorn.run("prilozhenije:app", reload=True, port=8000)
 #@app.middleware("http")
@@ -635,8 +635,6 @@ async def main():
         #return response
 from fastapi.staticfiles import StaticFiles
 app.mount("/static", StaticFiles(directory="static"), name="static")
-from fastapi.middleware.cors import CORSMiddleware
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],expose_headers="*")
 #ЗАЯЦ ВКЛЮЧЕН
 #from utils import photo
 app.include_router(router)

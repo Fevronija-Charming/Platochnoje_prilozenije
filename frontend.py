@@ -15,9 +15,9 @@ from fastapi.responses import HTMLResponse
 from fastui import FastUI, AnyComponent, prebuilt_html, components as components
 from fastui.components.display import DisplayMode,DisplayLookup
 from fastui.events import GoToEvent, BackEvent, PageEvent
-from fastapi.staticfiles import StaticFiles
 gamajun=FastAPI()
-gamajun.mount("/static",StaticFiles(directory="static"))
+from fastapi.staticfiles import StaticFiles
+gamajun.mount("/static",StaticFiles(directory="static"),name="static")
 #Форма обратной связи
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 import os
@@ -2229,8 +2229,6 @@ async def otris_uzorov(id_hudozhika: int):
                           components=[components.Heading(text="Художник не найден", level=1),
                                       components.Link(components=[components.Text(text="К ТАБЛИЦЕ ХУДОЖНИКОВ")],
                                     on_click=GoToEvent(url="https://pulherija-c47cb3169d8b.herokuapp.com/gamajun/hudozhniki"))])
-from fastapi.staticfiles import StaticFiles
-gamajun.mount("/static",StaticFiles(directory="static"))
 from templates import nazv_symbolov,opis_symboli,traktovka_kolority
 @gamajun.middleware("http")
 async def visitor_metrics(request:Request,call_next):

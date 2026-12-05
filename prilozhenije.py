@@ -19,14 +19,12 @@ from tokenize import String
 
 from websockets.legacy.server import HTTPResponse
 
+app = FastAPI()
 load_dotenv(find_dotenv())
 #заяц включен
 from faststream.rabbit.fastapi import RabbitBroker, RabbitRouter
-broker = RabbitBroker(url=os.getenv("CLOUDAMQP_URL"))
-router=RabbitRouter(url=os.getenv("CLOUDAMQP_URL"))
-app = FastAPI()
-from frontend import gamajun
-app.mount("/gamajun",gamajun)
+#broker = RabbitBroker(url=os.getenv("CLOUDAMQP_URL"))
+#router=RabbitRouter(url=os.getenv("CLOUDAMQP_URL"))
 #работа с базой данных
 from sqlalchemy import  DateTime, String, Float, Column, Integer, func,Text, BIGINT
 from sqlalchemy import  select
@@ -67,8 +65,8 @@ def user_to_ban(user_to_pomilovat: Annotated[User_To_Action,Depends()]):
     connection.close()
     soobzhenije=(f"{user_to_pomilovat}"+ "разблокирован")
     return soobzhenije
-#@app.post("/symboly", summary="Platok", tags=["Symboli"])
-@router.post("/symboly", summary="Platok",tags=["Symboli"])
+@app.post("/symboly", summary="Platok", tags=["Symboli"])
+#@router.post("/symboly", summary="Platok",tags=["Symboli"])
 async def create_tradicii(symbol: Annotated[Symbol_Schema, Depends()]):
     try:
         symbol_eksemp = Symboly(id=symbol.id,Название_Символа=symbol.Название_Символа,
@@ -85,7 +83,7 @@ async def create_tradicii(symbol: Annotated[Symbol_Schema, Depends()]):
         await session.close()
         #заяц_включён
         try:
-            await router.broker.publish(message=f"{symbol}", queue="PLATOKY")
+            #await router.broker.publish(message=f"{symbol}", queue="PLATOKY")
             return symbol
         except:
             raise HTTPException(status_code=500, detail="Проблема с брокером")
@@ -105,13 +103,14 @@ from fastapi import Query
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 app = FastAPI()
-templates = Jinja2Templates(directory="templates")
+#templates = Jinja2Templates(directory="templates")
 import bcrypt
 import uuid
 @app.post("/adminkamain", summary="admin",tags=["admin"],response_class=htmlresponse)
 async def adminka_main(request: Request,username: Annotated[str,Query()],x_custom_header: Annotated[str,Query()]):
     print(username,x_custom_header)
-    return templates.TemplateResponse(request=request,name="adminka_main.html")
+    #return templates.TemplateResponse(request=request,name="adminka_main.html")
+    return 0
 @app.get("/admin", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def admin_panel_vhod():
     return autorize_page
@@ -403,7 +402,8 @@ async def root(Название_платка: str):
 #ВВОД ДАННЫХ ПЛАТКА
 #@app.post("/platoky_vvod", summary="Platok",tags=["Platok"]
 #кролмк включен
-@router.post("/publikacija_vvod", summary="Publikacija",tags=["Publikacija"])
+#@router.post("/publikacija_vvod", summary="Publikacija",tags=["Publikacija"])
+@app.post("/publikacija_vvod", summary="Publikacija",tags=["Publikacija"])
 async def insert_publikacija(publikacija: Annotated[Publikacija_Schema,Depends()]):
     session=session_factory()
     publikacija_eksemp=Publikacija(Заголовок=publikacija.Заголовок,Тематика=publikacija.Тематика,Текст=publikacija.Текст)
@@ -411,7 +411,8 @@ async def insert_publikacija(publikacija: Annotated[Publikacija_Schema,Depends()
     await session.commit()
     await session.close()
     return publikacija
-@router.post("/platoky_vvod", summary="Platok",tags=["Platok"])
+#@router.post("/platoky_vvod", summary="Platok",tags=["Platok"])
+@app.post("/platoky_vvod", summary="Platok",tags=["Platok"])
 async def insert_platky(platok: Annotated[Platok_Schema,Depends()]):
     session=session_factory()
     query=select(Platoky).where(Platoky.Название==platok.Название_Платка)
@@ -444,16 +445,16 @@ async def insert_platky(platok: Annotated[Platok_Schema,Depends()]):
                 await session.commit()
                 await session.close()
                 try:
-                    await router.broker.publish(message="Добавлен новый платок", queue="PLATOKY")
-                    await router.broker.publish(message=f"{platok}", queue="PLATOKY")
+                    #await router.broker.publish(message="Добавлен новый платок", queue="PLATOKY")
+                    #await router.broker.publish(message=f"{platok}", queue="PLATOKY")
                     return platok
                 except: raise HTTPException(status_code=500, detail="Проблема с брокером")
             except: raise HTTPException(status_code=500, detail="Проблема с базой данных")
         else: raise HTTPException(status_code=428, detail="ID занят")
     else: raise HTTPException(status_code=428, detail="Такой платок уже есть")
-#@app.post("/platoky_vvod", summary="Platok",tags=["Platok"]
+@app.post("/platoky_vvod", summary="Platok",tags=["Platok"])
 #кролмк включен
-@router.post("/platoky_grupovoy", summary="Platok",tags=["Platok"])
+#@router.post("/platoky_grupovoy", summary="Platok",tags=["Platok"])
 async def insert_boundle_platoky(file:UploadFile = File(...)):
     #проверка расширения файла
     if not (file.filename.endswith(".xls") or file.filename.endswith(".xlsx") or file.filename.endswith(".csv")):
@@ -550,8 +551,8 @@ async def insert_boundle_platoky(file:UploadFile = File(...)):
             for j in range(len(dataframe.columns)):
                 platok_rjad = platok_predstav[j] + " " + str(dataframe.iloc[i,j])
                 platok_dannye.append(platok_rjad)
-            await router.broker.publish(message="Добавлен новый платок", queue="PLATOKY")
-            await router.broker.publish(message=f"{platok_dannye}", queue="PLATOKY")
+            #await router.broker.publish(message="Добавлен новый платок", queue="PLATOKY")
+            #await router.broker.publish(message=f"{platok_dannye}", queue="PLATOKY")
             platok_vstavka.append(platok_dannye)
         except: raise HTTPException(status_code=500, detail="Проблема с брокером")
     return platok_vstavka, bityje_rjady
@@ -574,8 +575,8 @@ async def insert_persona(platoch_persona: Annotated[Banda_Schema,Depends()]):
         await session.close()
         #заяц включен
         try:
-            await router.broker.publish(message="Добавлен новый персонаж", queue="PLATOKY")
-            await router.broker.publish(message=f"{platoch_persona}", queue="PLATOKY")
+            #await router.broker.publish(message="Добавлен новый персонаж", queue="PLATOKY")
+            #await router.broker.publish(message=f"{platoch_persona}", queue="PLATOKY")
             return platoch_persona
         except:
             raise HTTPException(status_code=500, detail="Проблема с брокером")
@@ -633,12 +634,12 @@ async def main():
         #async with broker:
             #await broker.publish(message=f"{message}", queue="PLATOKY")
         #return response
-from fastapi.staticfiles import StaticFiles
-app.mount("/static", StaticFiles(directory="static"), name="static")
 #ЗАЯЦ ВКЛЮЧЕН
 #from utils import photo
-app.include_router(router)
+#app.include_router(router)
 if __name__ == "__main__":
+    from frontend import gamajun
+    app.mount("/gamajun", gamajun)
     #asyncio.run(photo())
     asyncio.run(main())
 #except:

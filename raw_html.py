@@ -1,3 +1,6 @@
+"""Fevronija$2b$12$lwVrIRESZQFNTEFO2Ad0ZenuGx.gbaDfAjYmNPuLCSW.g.KKJRO0W"""
+"""Sekleteja$2b$12$AqukeKiOKxqwmuBc8vBTSuBbYzSSi4aa8EzwTeyGnHVpmjVLEOUM2"""
+"""Epistima$2b$12$Ri9kVo0.XjfDU/PDWoucQunMZxHGDjNDW3JNyFOZXvoQcz3satQT2"""
 autorize_page ="""
 <!DOCTYPE html>
 <html lang="cu">

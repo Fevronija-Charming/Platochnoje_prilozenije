@@ -85,6 +85,9 @@ class Users(Base):
     __tablename__ = "Пользователи"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, nullable=False)
     Никнейм: Mapped[str] = mapped_column(String(32), nullable=False)
+    АватарФото: Mapped[str] = mapped_column(String(64), nullable=False)
+    АдресПочты: Mapped[str] = mapped_column(String(32), nullable=False)
+    СсылкаТелеграмм: Mapped[str] = mapped_column(String(32), nullable=False)
     ОтпечатокПароля: Mapped[str] = mapped_column(String(64), nullable=False)
     Должность: Mapped[str] = mapped_column(String(32), nullable=False)
     Разрешение: Mapped[str] = mapped_column(String(32), nullable=False)
@@ -158,3 +161,36 @@ class Publikacija_Schema(BaseModel):
     Заголовок: str = Field(min_length=5, max_length=128)
     Тематика: str = Field(min_length=5, max_length=128)
     Текст: str = Field(min_length=128, max_length=6000)
+#platoky Zlata Olshevskaja forma 3
+class PlatochnaBaza(BaseModel):
+    Название_Платка: str = Field(min_length=2, max_length=128)
+    Фотография_1: str = Field(min_length=3, max_length=100)
+class PlatochnaBazaNew(BaseModel):
+    Автор: str = Field(min_length=2, max_length=32)
+    Название: str = Field(min_length=2, max_length=128)
+    Вид_Изделия: str = Field(min_length=3, max_length=100)
+    Артикул: str = Field(min_length=3, max_length=100)
+    Год_Создания: str = Field(min_length=3, max_length=100)
+    Техника: str = Field(min_length=3, max_length=100)
+    Материал: str = Field(min_length=3, max_length=100)
+    Размер: str = Field(min_length=3, max_length=100)
+    Примечание: str = Field(min_length=3, max_length=100)
+    Фотография: str = Field(min_length=3, max_length=100)
+class RedMnoglosloyKonfig(Base):
+    __tablename__="Набор_красной_многослойности"
+    id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Номер_Красного_Пальто: Mapped[int]=mapped_column(nullable=False)
+    Номеркраcныхсапог: Mapped[int]=mapped_column(nullable=False)
+    Номер_Красного_Платка: Mapped[int] = mapped_column(nullable=False)
+class RedDownCoatStoreAdress(Base):
+    __tablename__="Адрес_изображения_красного_пальто"
+    id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Адрес_Красного_Пальто: Mapped[str]=mapped_column(String(256), nullable=False)
+class RedShoesStoreAdress(Base):
+    __tablename__="Адрес_изображения_красных_сапожек"
+    id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Адрес_Красных_Сапожек: Mapped[str]=mapped_column(String(256), nullable=False)
+class RedShawlStoreAdress(Base):
+    __tablename__="Адрес_изображения_красного_платка"
+    id: Mapped[int]=mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Адрес_Красных_Платков: Mapped[str]=mapped_column(String(256), nullable=False)

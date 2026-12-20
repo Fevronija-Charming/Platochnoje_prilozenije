@@ -19,9 +19,9 @@ click==8.3.1
 colorama==0.4.6
 cryptography==46.0.5
 DateTime==6.0
-dnspython==2.8.0
+dnspython==2.9.2
 dotenv==0.9.9
-email-validator==2.3.0
+email-validator==2.4.0
 et_xmlfile==2.0.0
 fast-depends==3.0.5
 fastapi==0.128.0
@@ -38,7 +38,7 @@ h11==0.16.0
 httpcore==1.0.9
 httptools==0.8.0
 httpx==0.28.1
-idna==3.11
+idna==3.22
 ImageHash==4.3.2
 Jinja2==3.1.6
 magic-filter==1.0.12

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://slavonic.github.io/css/fonts.css" type="text/css">
+</head>
+<body>
+    <div class="input_field">
+        <header>
+        <h1>Присоединиться к платочной банде</h1>
+        </header>
+        <div class="picture">
+        <img
+    src="static/gamajun.jpg"
+    alt="Гамаюн"
+    width="300"
+    height="450"
+    loading="lazy"
+    decoding="async">
+        </div>
+        <form action="/register-validation" method="post">
+            <div class="input_field">
+                <span> Ваш творческий псевдоним в Платочной банде:</span>
+                <input type="text" class="input_field" name="Username" placeholder="Оригинальное прозвище, который наиболее характеризует Вас" required="true">
+            </div>
+            <div class="input_field">
+                <span>Пароль:</span>
+                <input type="password" size="100" maxlength="64" minlength="5" class="input_field" name="Password" placeholder="Длина от 10 до 32 символов; не менее одной цифры и буквы" required="true">
+            </div>
+            <div class="input_field">
+                <span>Пароль ещё раз:</span>
+                <input type="password" size="100" maxlength="64" minlength="5" class="input_field" name="Password_2" placeholder="Длина от 10 до 32 символов; не менее одной цифры и буквы" required="true">
+            </div>
+            <div class="input_field">
+                <span>Адрес электронной почты:</span>
+                <input type="text" size="100" maxlength="64" minlength="5" class="input_field" name="Email" placeholder="Адрес электронной почты" required="true">
+            </div>
+            <div class="input_field">
+                <span>Ссылка на аккаунт телеграмм:</span>
+                <input type="text" size="100" maxlength="64" minlength="5" class="input_field" name="Telegram_link" placeholder="Ссылка на аккаунт телеграмм" required="true">
+            </div>
+            <div class="input_field">
+                <span>Простое число от 20 до 100:</span>
+                <input type="number" max="100" min="20" step="1" class="input_field" name="Antibot" placeholder="Антибот" required="true">
+            </div>
+            <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Создать аккаунт">
+            </div>
+        </form>
+    </div>
+</body>
+<style>
+h1{font-family: "Ponomar";
+        color: red;
+        text-align: center;
+        margin: 0 auto;
+        padding: 0px;
+        margin-top: 0px}
+.picture{
+margin-left: 190px;
+}
+.input_field {
+margin: 0 auto;
+height: 50px;
+width: 675px;
+font-family: "Ponomar";
+font-size: 26px;
+border-radius: 10px;
+margin-bottom: 45px;
+}
+.btn
+{
+height: 60px;
+font-size: 26px;
+width: 225px;
+font-family: "Ponomar";
+border-radius: 10px;
+background-color: red;
+color: black;
+}
+.btn-dviz
+{
+margin-left: 235px;
+}
+</style>
+</html>

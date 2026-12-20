@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://slavonic.github.io/css/fonts.css" type="text/css">
+</head>
+<body>
+    <div class="input_field">
+        <header>
+        <h1>Присоединиться к платочной банде</h1>
+        </header>
+        <div class="picture">
+        <img
+    src="static/gamajun.jpg"
+    alt="Гамаюн"
+    width="300"
+    height="450"
+    loading="lazy"
+    decoding="async">
+        </div>
+        <br>
+        <form action="/register-validation" method="post">
+            <div class="input_field">
+                <span> Ваш творческий псевдоним в Платочной банде:</span>
+                <input type="text" class="input_field" name="Username" value="{{Username}}" placeholder="Оригинальное прозвище, который наиболее характеризует Вас" required="true">
+            </div>
+            <br>
+            <div class="input_field">
+                <span>Пароль:</span>
+                <input type="password" size="100" maxlength="32" minlength="10" class="input_field" name="Password" value="{{Password}}" placeholder="Длина от 10 до 32 символов; не менее одной цифры и буквы" required="true">
+            </div>
+            <br>
+            <div class="input_field">
+                <span>Пароль ещё раз:</span>
+                <input type="password" size="100" maxlength="32" minlength="10" class="input_field" name="Password_2" value="{{Password_2}}" placeholder="Длина от 10 до 32 символов; не менее одной цифры и буквы" required="true">
+            </div>
+            <br>
+            <div class="input_field">
+                <span>Адрес электронной почты:</span>
+                <input type="text" size="100" maxlength="64" minlength="5" class="input_field" name="Email" value="{{Email}}" placeholder="Адрес электронной почты" required="true">
+            </div>
+            <br>
+            <div class="input_field">
+                <span>Ссылка на аккаунт телеграмм:</span>
+                <input type="text" size="100" maxlength="64" minlength="5" class="input_field" name="Telegram_link" value="{{Telegram_link}}" placeholder="Ссылка на аккаунт телеграмм" required="true">
+            </div>
+            <br>
+            <div class="input_field">
+                <span>Простое число от 20 до 100:</span>
+                <input type="number" max="100" min="20" step="1" class="input_field" name="Antibot" value="{{Antibot}}" placeholder="Антибот" required="true">
+            </div>
+            <br>
+            <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Создать аккаунт">
+            </div>
+        </form>
+    </div>
+</body>
+<style>
+.picture{
+margin-left: 190px;
+}
+.input_field {
+margin: 0 auto;
+height: 50px;
+width: 700px;
+font-family: "Ponomar";
+font-size: 26px;
+border-radius: 10px;
+margin-bottom: 20px;
+}
+.btn
+{
+height: 60px;
+font-size: 26px;
+width: 225px;
+font-family: "Ponomar";
+border-radius: 10px;
+background-color: red;
+color: black;
+}
+.btn-dviz
+{
+margin-left: 235px;
+}
+</style>
+<script>
+const Failure = "{{Failure}}"
+if (Failure === "Antibot")
+    {alert("Antibot")}
+else if (Failure === "NotMatch")
+    {alert("Пароли не совпадают")}
+else if (Failure === "PasswordCompositsion")
+    {alert("Пароль должен содержать либо одну цифру, либо одну букву")}
+else if (Failure === "Emailisused")
+    {alert("Данный адрес электронной почты уже зарегистрирован в Платочной вселенной")}
+else if (Failure === "Usernameisused")
+    {alert("Данное имя пользователя уже занято в Платочной вселенной")}
+</script>
+</html>

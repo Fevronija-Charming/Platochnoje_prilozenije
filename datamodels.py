@@ -85,12 +85,21 @@ class Users(Base):
     __tablename__ = "Пользователи"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, nullable=False)
     Никнейм: Mapped[str] = mapped_column(String(32), nullable=False)
-    АватарФото: Mapped[str] = mapped_column(String(64), nullable=False)
+    АватарФото: Mapped[str] = mapped_column(String(128), nullable=False)
     АдресПочты: Mapped[str] = mapped_column(String(32), nullable=False)
-    СсылкаТелеграмм: Mapped[str] = mapped_column(String(32), nullable=False)
-    ОтпечатокПароля: Mapped[str] = mapped_column(String(64), nullable=False)
+    СсылкаТелеграмм: Mapped[str] = mapped_column(String(128), nullable=False)
+    ОтпечатокПароля: Mapped[str] = mapped_column(String(255), nullable=False)
     Должность: Mapped[str] = mapped_column(String(32), nullable=False)
     Разрешение: Mapped[str] = mapped_column(String(32), nullable=False)
+class Users_Confirmator(Base):
+    __tablename__ = "Пользователи_Предварительный"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True, nullable=False)
+    Никнейм: Mapped[str] = mapped_column(String(32), nullable=False)
+    АдресПочты: Mapped[str] = mapped_column(String(32), nullable=False)
+    Конфирматор: Mapped[str] = mapped_column(String(64), nullable=False)
+    Запрошено_раз: Mapped[int]
+    Дата_запроса: Mapped[str] = mapped_column(String(32), nullable=False)
+    Число_Ошибок: Mapped[int]
 class User_To_Action(BaseModel):
     Имя_Пользователя: str = Field(min_length=5, max_length=50)
     # '''CREATE table Платочная_Банда (id BIGINT NOT NULL PRIMARY KEY, Гражданское_Имя VARCHAR(128) NOT NULL,

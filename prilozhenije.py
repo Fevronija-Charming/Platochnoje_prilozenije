@@ -7,7 +7,6 @@ from fastapi import HTTPException
 from fastapi import Depends
 from fastapi import Request
 from typing import Annotated
-
 import uvicorn
 from pydantic import BaseModel, Field, ValidationError
 from dotenv import find_dotenv, load_dotenv
@@ -17,6 +16,7 @@ app = FastAPI()
 from frontend import adminrouter
 app.include_router(adminrouter,prefix="/admin")
 load_dotenv(find_dotenv())
+platoky_adress=os.getenv("PLATOKY_ADRESS")
 #заяц включен
 from faststream.rabbit.fastapi import RabbitBroker, RabbitRouter
 broker = RabbitBroker(url=os.getenv("CLOUDAMQP_URL"))
@@ -35,7 +35,7 @@ from psycopg2.errors import *
 engine = create_async_engine(os.getenv("DBURL"),echo=True,max_overflow=5,pool_size=5)
 session_factory = async_sessionmaker(bind=engine,class_=AsyncSession,expire_on_commit=False)
 from datamodels import Base,Otzyvy,Platoky,Symboly,Banda,Posechenije,Users, Publikacija,Seanss
-from datamodels import RedMnoglosloyKonfig,RedDownCoatStoreAdress, RedShoesStoreAdress,RedShawlStoreAdress
+from datamodels import RedMnoglosloyKonfig,RedDownCoatStoreAdress, RedShoesStoreAdress,RedShawlStoreAdress,Users_Confirmator
 from datamodels import Platok_Schema,Symbol_Schema,Banda_Schema,User_To_Action,Publikacija_Schema
 @app.get("/ban", summary="root",tags=["DEBUG"])
 def user_to_ban(user_to_ban: Annotated[User_To_Action,Depends()]):
@@ -1432,24 +1432,83 @@ from typing import Annotated
 from raw_html import wrong_password, autorize_page
 from fastapi.templating import Jinja2Templates
 from email_validator import validate_email, EmailNotValidError
+from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 templates = Jinja2Templates(directory="templates")
+async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str):
+    session = session_factory()
+    async with session:
+            try:
+                polzovatel_eksemprjar=Users(Никнейм=polzak_predstavlenije[0],АватарФото="static/krasna-devica.jpg",
+                                АдресПочты=polzak_predstavlenije[2],СсылкаТелеграмм=polzak_predstavlenije[3],
+                                ОтпечатокПароля=polzak_predstavlenije[1],Должность="Пользователь",Разрешение="Предварительный"
+                                )
+                session.add(polzovatel_eksemprjar)
+                await session.commit()
+                await session.close()
+                try:
+                    async with broker:
+                        await broker.publish(message="ПУЛЬХЕРИЯ СООБЩАЕТ: ДОБАВЛЕН НОВЫЙ ПОЛЬЗОВАТЕЛЬ", queue="PLATOKY")
+                        await broker.publish(message=f"{polzak_soobzhenije}", queue="PLATOKY")
+                except:
+                    print("БРОКЕР НЕИСПРАВЕН")
+            except:
+                async with broker:
+                    await broker.publish(message="ОШИБКА БД ПРИ РЕГИСТРАЦИИ ПОЛЬЗОВАТЕЛЯ", queue="PLATOKY")
+                    await session.rollback()
+                    await session.close()
+async def polzak_predvaritel(polzak_proverka:list):
+    session = session_factory()
+    async with session:
+        try:
+            predvarit_polzovatel_eksempjar=Users_Confirmator(Никнейм=polzak_proverka[0],
+            АдресПочты=polzak_proverka[1],Конфирматор=polzak_proverka[2],Запрошено_раз=0,
+            Дата_запроса=datetime.now(tallinn_tz).strftime("%Y-%m-%d"),Число_Ошибок=0)
+            session = session_factory()
+            session.add(predvarit_polzovatel_eksempjar)
+            await session.commit()
+            await session.close()
+            try:
+                async with broker:
+                    await broker.publish(message=f"ПУЛЬХЕРИЯ СООБЩАЕТ: ПОЛЬЗОВАТЕЛЬ НА ОДОБРЕНИИ ПОЧТЫ", queue="PLATOKY")
+                    await broker.publish(message=f"{polzak_proverka}", queue="PLATOKY")
+            except:
+                print("БРОКЕР НЕИСПРАВЕН")
+        except:
+            async with broker:
+                await broker.publish(message="ПУЛЬХЕРИЯ СООБЩАЕТ: ОШИБКА БД ПРИ РЕГИСТРАЦИИ ПОЛЬЗОВАТЕЛЯ", queue="PLATOKY")
+                await session.rollback()
+                await session.close()
+async def pismo_privetstvije(subject: str, recipients: str, body: str):
+    configuracija_pochty = ConnectionConfig(MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
+                                            MAIL_FROM=os.getenv("MAIL_FROM"),
+                                            MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
+                                            MAIL_FROM_NAME=os.getenv("MAIL_FROM_NAME"),
+                                            MAIL_PORT=os.getenv("MAIL_PORT"), MAIL_SERVER=os.getenv("MAIL_SERVER"),
+                                            MAIL_STARTTLS=os.getenv("MAIL_STARTTLS"),
+                                            MAIL_SSL_TLS=os.getenv("MAIL_SSL_TLS"),
+                                            USE_CREDENTIALS=os.getenv("USE_CREDENTIALS"))
+    recipient_list = []
+    recipient_list.append(recipients)
+    message = MessageSchema(subject=subject, recipients=recipient_list, body=body, subtype=MessageType.plain)
+    fast_mail = FastMail(configuracija_pochty)
+    await fast_mail.send_message(message)
 @app.get("/mnogosloy-register", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="registration_form.html")
 @app.post("/register-validation", summary="admin",tags=["admin"],response_class=HTMLResponse)
-async def otris_register_validation(request: Request,Username: str=Form(),Password:str=Form(),Password_2:str=Form(),Email:str=Form(),Telegram_link:str=Form(),Antibot:int=Form()):
+async def otris_register_validation(background_task: BackgroundTasks,request: Request,Username: str=Form(),Password:str=Form(),Password_2:str=Form(),Email:str=Form(),Telegram_link:str=Form(),Antibot:int=Form()):
     if Antibot  not in [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]:
         return templates.TemplateResponse(request=request, name="registration_result.html",
-        context={"Username": Username,"Password": Password,"Password_2": Password_2,"Email":Email,"Telegram_link":Telegram_link,"Failure":"Antibot"})
+        context={"platoky_adress": platoky_adress})
     elif Password != Password_2:
         return templates.TemplateResponse(request=request, name="registration_result.html",
         context = {"Username": Username, "Password": Password, "Password_2": Password_2, "Email": Email,
-                   "Telegram_link": Telegram_link, "Failure": "NotMatch"})
+                   "Telegram_link": Telegram_link, "Failure": "NotMatch","platoky_adress": platoky_adress})
     elif not (any(symbol.isdigit() for symbol in Password)) or not (any(symbol.isalpha() for symbol in Password)):
         return templates.TemplateResponse(request=request, name="registration_result.html",
                                           context={"Username": Username, "Password": Password, "Password_2": Password_2,
                                                    "Email": Email,
-                                                   "Telegram_link": Telegram_link, "Failure": "PasswordCompositsion"})
+                                                   "Telegram_link": Telegram_link, "Failure": "PasswordCompositsion","platoky_adress": platoky_adress})
     try:
         validate_email(Email,check_deliverability=False)
         pass
@@ -1457,7 +1516,7 @@ async def otris_register_validation(request: Request,Username: str=Form(),Passwo
         return templates.TemplateResponse(request=request, name="registration_result.html",
                                           context={"Username": Username, "Password": Password, "Password_2": Password_2,
                                                    "Email": Email,
-                                                   "Telegram_link": Telegram_link, "Failure": "InvalidEmail"})
+                                                   "Telegram_link": Telegram_link, "Failure": "InvalidEmail","platoky_adress": platoky_adress})
     import psycopg2 as ps
     connection = ps.connect(host=os.getenv("DBHOST"), database=os.getenv("DBNAME"), user=os.getenv("DBUSERNAME"),
                             password=os.getenv("DBPASSWORD"), port=os.getenv("DBPORT"))
@@ -1483,9 +1542,26 @@ async def otris_register_validation(request: Request,Username: str=Form(),Passwo
         return templates.TemplateResponse(request=request, name="registration_result.html",
                                           context={"Username": Username, "Password": Password, "Password_2": Password_2,
                                                    "Email": Email,
-                                                   "Telegram_link": Telegram_link, "Failure": "Usernameisused"})
+                                                   "Telegram_link": Telegram_link, "Failure": "Usernameisused","platoky_adress": platoky_adress})
     cursor.close()
     connection.close()
+    import bcrypt
+    import uuid
+    password_bytes=Password.encode("utf-8")
+    otpechatok=bcrypt.hashpw(password_bytes,bcrypt.gensalt(rounds=12))
+    hash=str(otpechatok[1:])
+    confirmator = str(uuid.uuid4())
+    polzak_predstavlenije=[Username,hash,Email,Telegram_link]
+    polzak_proverka = [Username,Email,confirmator]
+    polzak_soobzhenije="Имя пользователя"+"->"+ Username +"; "+"Адрес почты"+"->"+ Email + "; "+ "Телеграм"+"->"+Telegram_link
+    background_task.add_task(polzak_vstavka,polzak_predstavlenije,polzak_soobzhenije)
+    background_task.add_task(polzak_predvaritel, polzak_proverka)
+    subject="Добро пожаловать в Платочную вселенную!"
+    recipients=Email
+    body0=f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"
+    body1 =f"Для завершения регистрации введите код потверждения {confirmator} в соотвестсвующую графу на Платочном сайте"
+    body=body0+body1
+    background_task.add_task(pismo_privetstvije,subject,recipients,body)
     return templates.TemplateResponse(request=request,name="registration_confirm.html")
 @app.get("/email-confirmation", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_main(request: Request):

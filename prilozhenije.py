@@ -1558,7 +1558,7 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     subject="Добро пожаловать в Платочную вселенную!"
     recipients=Email
     body0=f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"
-    body1 =f"Для завершения регистрации введите код потверждения {confirmator} в соотвестсвующую графу на Платочном сайте"
+    body1 =f"Для завершения регистрации введите код потверждения\n\n{confirmator}\n\nв соотвестсвующую графу на Платочном сайте"
     body=body0+body1
     background_task.add_task(pismo_privetstvije,subject,recipients,body)
     return templates.TemplateResponse(request=request,name="registration_confirm.html")

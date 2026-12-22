@@ -1561,7 +1561,24 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     body1 =f"Для завершения регистрации введите код потверждения\n\n{confirmator}\n\nв соотвестсвующую графу на Платочном сайте"
     body=body0+body1
     background_task.add_task(pismo_privetstvije,subject,recipients,body)
-    return templates.TemplateResponse(request=request,name="registration_confirm.html")
+    return templates.TemplateResponse(request=request,name="registration_confirm.html",context={"platoky_adress": platoky_adress,"Email":Email})
+@app.post("/final-check", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def otris_final_check(Email: Annotated[str,Query()],request: Request,ConfirmationCode:str=Form()):
+    print(Email,ConfirmationCode)
+    import psycopg2 as ps
+    connection = ps.connect(host=os.getenv("DBHOST"), database=os.getenv("DBNAME"), user=os.getenv("DBUSERNAME"),
+                            password=os.getenv("DBPASSWORD"), port=os.getenv("DBPORT"))
+    cursor = connection.cursor()
+    zapros = "SELECT Конфирматор from Пользователи_Предварительный WHERE АдресПочты=%s"
+    cursor.execute(zapros, (Email,))
+    row = cursor.fetchone()
+    if row:
+        cursor.close()
+        connection.close()
+        kod_s_bazy=row[0]
+        print(kod_s_bazy)
+        if kod_s_bazy == ConfirmationCode:
+                return templates.TemplateResponse(request=request,name="registration_finished.html",context={"platoky_adress": platoky_adress})
 @app.get("/email-confirmation", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_main(request: Request):
     return templates.TemplateResponse(request=request,name="registration_confirm.html")

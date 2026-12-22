@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="parent">
-<h1> Регистрация почти завершена!</h1>
+<h2> Регистрация почти завершена!</h2>
 <img class="image"
                     src="static/krasna-devica.jpg"
     alt="Верхняя сорочка, голубая"
@@ -21,9 +21,10 @@
 <div>
 Для завершения регистрации  введите код подтверждения, отправленный на указанный при регистрации адрес электронной почты.
 </div>
-<form action="/email-controll" method="post">
+    <!-- {{platoky_adress}} -->
+<form action="/final-check/?Email={{Email}}" method="post">
             <div class="input_field">
-                <input class="kolonka" type="text" name="ConfirmationCode" value="{{Username}}" placeholder="Код подтверждения из приветственного письма:" required="true">
+                <input class="kolonka" type="text" name="ConfirmationCode" placeholder="Код подтверждения из приветственного письма:" required="true">
             </div>
             <div class="btn-dviz">
                 <input type="submit" class="btn2" name="create" value="Подтвердить электронный адрес">
@@ -83,7 +84,7 @@ margin-right: 10px;
 .input_field {
 margin: 0 auto;
 height: 45px;
-width: 750px;
+width: 775px;
 font-family: "Ponomar";
 font-size: 26px;
 border-radius: 10px;

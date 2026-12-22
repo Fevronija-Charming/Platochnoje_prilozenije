@@ -1434,7 +1434,7 @@ from fastapi.templating import Jinja2Templates
 from email_validator import validate_email, EmailNotValidError
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 templates = Jinja2Templates(directory="templates")
-async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str):
+async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str,polzak_proverka:list):
     session = session_factory()
     async with session:
             try:
@@ -1456,7 +1456,6 @@ async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str):
                     await broker.publish(message="ОШИБКА БД ПРИ РЕГИСТРАЦИИ ПОЛЬЗОВАТЕЛЯ", queue="PLATOKY")
                     await session.rollback()
                     await session.close()
-async def polzak_predvaritel(polzak_proverka:list):
     session = session_factory()
     async with session:
         try:
@@ -1486,7 +1485,8 @@ async def pismo_privetstvije(subject: str, recipients: str, body: str):
                                             MAIL_PORT=os.getenv("MAIL_PORT"), MAIL_SERVER=os.getenv("MAIL_SERVER"),
                                             MAIL_STARTTLS=os.getenv("MAIL_STARTTLS"),
                                             MAIL_SSL_TLS=os.getenv("MAIL_SSL_TLS"),
-                                            USE_CREDENTIALS=os.getenv("USE_CREDENTIALS"))
+                                            USE_CREDENTIALS=os.getenv("USE_CREDENTIALS"),
+                                            VALIDATE_CERTS=True)
     recipient_list = []
     recipient_list.append(recipients)
     message = MessageSchema(subject=subject, recipients=recipient_list, body=body, subtype=MessageType.plain)
@@ -1554,8 +1554,7 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     polzak_predstavlenije=[Username,hash,Email,Telegram_link]
     polzak_proverka = [Username,Email,confirmator]
     polzak_soobzhenije="Имя пользователя"+"->"+ Username +"; "+"Адрес почты"+"->"+ Email + "; "+ "Телеграм"+"->"+Telegram_link
-    background_task.add_task(polzak_vstavka,polzak_predstavlenije,polzak_soobzhenije)
-    background_task.add_task(polzak_predvaritel, polzak_proverka)
+    background_task.add_task(polzak_vstavka,polzak_predstavlenije,polzak_soobzhenije,polzak_proverka)
     subject="Добро пожаловать в Платочную вселенную!"
     recipients=Email
     body0=f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"

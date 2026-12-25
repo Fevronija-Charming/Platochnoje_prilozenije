@@ -1509,6 +1509,9 @@ async def pismo_privetstvije(subject: str, recipients: str, body: str):
 @app.get("/mnogosloy-register", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="registration_form.html")
+@app.get("/dashboard", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def otris_dashboard(request: Request):
+    return templates.TemplateResponse(request=request,name="dashboard.html")
 @app.get("/login", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="login_page.html")

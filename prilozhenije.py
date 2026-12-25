@@ -1442,6 +1442,15 @@ from fastapi.templating import Jinja2Templates
 from email_validator import validate_email, EmailNotValidError
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 templates = Jinja2Templates(directory="templates")
+configuracija_pochty = ConnectionConfig(MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
+                                            MAIL_FROM=os.getenv("MAIL_FROM"),
+                                            MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
+                                            MAIL_FROM_NAME=os.getenv("MAIL_FROM_NAME"),
+                                            MAIL_PORT=os.getenv("MAIL_PORT"), MAIL_SERVER=os.getenv("MAIL_SERVER"),
+                                            MAIL_STARTTLS=os.getenv("MAIL_STARTTLS"),
+                                            MAIL_SSL_TLS=os.getenv("MAIL_SSL_TLS"),
+                                            USE_CREDENTIALS=os.getenv("USE_CREDENTIALS"),
+                                            VALIDATE_CERTS=True)
 async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str,polzak_proverka:list):
     session = session_factory()
     async with session:
@@ -1485,16 +1494,13 @@ async def polzak_vstavka(polzak_predstavlenije:list,polzak_soobzhenije:str,polza
                 await broker.publish(message="ПУЛЬХЕРИЯ СООБЩАЕТ: ОШИБКА БД ПРИ РЕГИСТРАЦИИ ПОЛЬЗОВАТЕЛЯ", queue="PLATOKY")
                 await session.rollback()
                 await session.close()
+async def pismo_confirmator(subject: str, recipients: str, body: str):
+    recipient_list = []
+    recipient_list.append(recipients)
+    message = MessageSchema(subject=subject, recipients=recipient_list, body=body, subtype=MessageType.plain)
+    fast_mail = FastMail(configuracija_pochty)
+    await fast_mail.send_message(message)
 async def pismo_privetstvije(subject: str, recipients: str, body: str):
-    configuracija_pochty = ConnectionConfig(MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
-                                            MAIL_FROM=os.getenv("MAIL_FROM"),
-                                            MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
-                                            MAIL_FROM_NAME=os.getenv("MAIL_FROM_NAME"),
-                                            MAIL_PORT=os.getenv("MAIL_PORT"), MAIL_SERVER=os.getenv("MAIL_SERVER"),
-                                            MAIL_STARTTLS=os.getenv("MAIL_STARTTLS"),
-                                            MAIL_SSL_TLS=os.getenv("MAIL_SSL_TLS"),
-                                            USE_CREDENTIALS=os.getenv("USE_CREDENTIALS"),
-                                            VALIDATE_CERTS=True)
     recipient_list = []
     recipient_list.append(recipients)
     message = MessageSchema(subject=subject, recipients=recipient_list, body=body, subtype=MessageType.plain)
@@ -1503,6 +1509,9 @@ async def pismo_privetstvije(subject: str, recipients: str, body: str):
 @app.get("/mnogosloy-register", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="registration_form.html")
+@app.get("/login", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def otris_mnogosloy_register(request: Request):
+    return templates.TemplateResponse(request=request,name="login_form.html")
 @app.post("/register-validation", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_register_validation(background_task: BackgroundTasks,request: Request,Username: str=Form(),Password:str=Form(),Password_2:str=Form(),Email:str=Form(),Telegram_link:str=Form(),Antibot:int=Form()):
     if Antibot  not in [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]:
@@ -1563,15 +1572,15 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     polzak_proverka = [Username,Email,confirmator]
     polzak_soobzhenije="Имя пользователя"+"->"+ Username +"; "+"Адрес почты"+"->"+ Email + "; "+ "Телеграм"+"->"+Telegram_link
     background_task.add_task(polzak_vstavka,polzak_predstavlenije,polzak_soobzhenije,polzak_proverka)
-    subject="Добро пожаловать в Платочную вселенную!"
+    subject="Подвердите адрес почты!"
     recipients=Email
     body0=f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"
     body1 =f"Для завершения регистрации введите код потверждения\n\n{confirmator}\n\nв соотвестсвующую графу на Платочном сайте"
     body=body0+body1
-    background_task.add_task(pismo_privetstvije,subject,recipients,body)
+    background_task.add_task(pismo_confirmator,subject,recipients,body)
     return templates.TemplateResponse(request=request,name="registration_confirm.html",context={"platoky_adress": platoky_adress,"Email":Email})
 @app.post("/final-check", summary="admin",tags=["admin"],response_class=HTMLResponse)
-async def otris_final_check(Email: Annotated[str,Query()],request: Request,ConfirmationCode:str=Form()):
+async def otris_final_check(background_task: BackgroundTasks, Email: Annotated[str,Query()],request: Request,ConfirmationCode:str=Form()):
     print(Email,ConfirmationCode)
     import psycopg2 as ps
     connection = ps.connect(host=os.getenv("DBHOST"), database=os.getenv("DBNAME"), user=os.getenv("DBUSERNAME"),
@@ -1581,15 +1590,29 @@ async def otris_final_check(Email: Annotated[str,Query()],request: Request,Confi
     cursor.execute(zapros, (Email,))
     row = cursor.fetchone()
     if row:
-        cursor.close()
-        connection.close()
         kod_s_bazy=row[0]
         if kod_s_bazy == ConfirmationCode:
                 zapros = "SELECT Никнейм from Пользователи_Предварительный WHERE АдресПочты=%s"
                 cursor.execute(zapros, (kod_s_bazy,))
                 row = cursor.fetchone()
                 Username = row[0]
+                zapros="DELETE FROM Пользователи_Предварительный WHERE Никнейм=%s"
+                cursor.execute(zapros,(Username,))
+                zapros= "UPDATE Пользователи SET Разрешение='Активен' WHERE Никнейм=%s"
+                cursor.execute(zapros, (Username,))
+                connection.commit()
+                cursor.close()
+                connection.close()
+                subject = "Добро пожаловать в платочную вселенную!"
+                recipients = Email
+                body0 = f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"
+                body1 ="""Регистрация успешно завершена! Теперь """
+                body = body0 + body1
+                background_task.add_task(pismo_privetstvije,subject, recipients, body)
                 return templates.TemplateResponse(request=request,name="registration_finished.html",context={"platoky_adress": platoky_adress,"Username": Username})
+        else:
+            cursor.close()
+            connection.close()
 @app.get("/finished", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_finish_registration(request: Request):
     Username="Секлетея"

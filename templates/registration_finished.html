@@ -1,10 +1,100 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cu">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://slavonic.github.io/css/fonts.css" type="text/css">
     <title>Title</title>
 </head>
 <body>
-<h1>коды совпадают</h1>
+<div class="parent">
+<h2>Регистрация успешно завершена</h2>
+<img class="image"
+                    src="static/sirin-registration-invert.jpg"
+    alt="Верхняя сорочка, голубая"
+    width="425"
+    height="600"
+    loading="lazy"
+    decoding="async">
+<img class="image"
+                    src="static/sirin-registration.jpg"
+    alt="Верхняя сорочка, голубая"
+    width="425"
+    height="600"
+    loading="lazy"
+    decoding="async">
+<div>
+    Дорогой,{{Username}}!
+</div>
+    <div>
+    Рады привествовать Вас на станицах проекта.
+</div>
+    <div>
+        Учебные материалы, конструктор многослойных нарядов, платочный микроблог и другие уникальные ресурсы сайта уже ждут Вас
+        </div>
+<div>
+    Войти в личный кабинет можно по данной ссылке
+</div>
+     <div class="btn-dviz">
+                                            <button class="btn" type="button" onclick="window.location.href='http://localhost:8000/gamajun/root'">
+                                                Войти в личный кабинет
+</button>
+     </div>
+    Переход на главную страницу по настоящей ссылке
+    <div class="btn-dviz">
+                                            <button class="btn2" type="button" onclick="window.location.href='http://localhost:8000/gamajun/root'">
+                                                На главную страницу
+</button>
+     </div>
+</div>
 </body>
+<style>
+    .btn2
+    {
+height: 45px;
+font-size: 24px;
+width: 300px;
+font-family: "Ponomar";
+border-radius: 10px;
+margin-top: 10 px;
+background-color: #b8dcf8;
+color: black}
+    h2{font-family: "Ponomar";
+        color: red;
+        text-align: center;
+        margin: 0 auto;
+        padding: 0px;
+        margin-top: 0px}
+    parent{
+    display: flex;
+justify-content: center;
+}
+    div{
+margin-top: 0px;
+margin-left: 350px;
+margin-right: 350px;
+        font-size: 28px;
+        text-align: center;
+        font-family: "Ponomar"
+        }
+    .image{
+margin-left: 50px;
+margin-top: 5px;
+justify-content: start;
+}
+}
+            .btn-dviz{
+margin-top: 0px;
+}
+        .btn
+{
+height: 45px;
+font-size: 22px;
+width: 250px;
+font-family: "Ponomar";
+border-radius: 10px;
+background-color: red;
+color: black;
+margin-top: 5px;
+}
+</style>
 </html>

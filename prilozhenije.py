@@ -391,9 +391,17 @@ from fastui import prebuilt_html, FastUI,components
 from fastui.events import GoToEvent
 from fastapi.staticfiles import StaticFiles
 app.mount("/static",StaticFiles(directory="static"),name="static")
+CUSTOM_FONT_STYLE="""
+<style>
+@import url("https://slavonic.github.io/css/fonts.css");
+body{font-family: 'Ponomar', sans-serif !important};
+</style>
+"""
 @app.get('/gamajun/{path:path}')
 async def gamajun_root() -> HTMLResponse:
-    return HTMLResponse(prebuilt_html(title='Твой путеводитель по Шалемании'))
+    html=prebuilt_html(title='Твой путеводитель по Шалемании')
+    html=html.replace('</head>',f'{CUSTOM_FONT_STYLE}</head>')
+    return HTMLResponse(html)
 @app.post('/gamajun/{path:path}')
 async def gamajun_root2() -> HTMLResponse:
     return HTMLResponse(prebuilt_html(title='Твой путеводитель по Шалемании'))
@@ -1576,9 +1584,17 @@ async def otris_final_check(Email: Annotated[str,Query()],request: Request,Confi
         cursor.close()
         connection.close()
         kod_s_bazy=row[0]
-        print(kod_s_bazy)
         if kod_s_bazy == ConfirmationCode:
-                return templates.TemplateResponse(request=request,name="registration_finished.html",context={"platoky_adress": platoky_adress})
+                zapros = "SELECT Никнейм from Пользователи_Предварительный WHERE АдресПочты=%s"
+                cursor.execute(zapros, (kod_s_bazy,))
+                row = cursor.fetchone()
+                Username = row[0]
+                return templates.TemplateResponse(request=request,name="registration_finished.html",context={"platoky_adress": platoky_adress,"Username": Username})
+@app.get("/finished", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def otris_finish_registration(request: Request):
+    Username="Секлетея"
+    return templates.TemplateResponse(request=request, name="registration_finished.html",
+                                      context={"platoky_adress": platoky_adress, "Username": Username})
 @app.get("/email-confirmation", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_main(request: Request):
     return templates.TemplateResponse(request=request,name="registration_confirm.html")

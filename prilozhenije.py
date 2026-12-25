@@ -1592,8 +1592,8 @@ async def otris_final_check(background_task: BackgroundTasks, Email: Annotated[s
     if row:
         kod_s_bazy=row[0]
         if kod_s_bazy == ConfirmationCode:
-                zapros = "SELECT Никнейм from Пользователи_Предварительный WHERE Конфирматор=%s"
-                cursor.execute(zapros, (kod_s_bazy,))
+                zapros = "SELECT Никнейм from Пользователи_Предварительный WHERE АдресПочты=%s"
+                cursor.execute(zapros, (Email,))
                 row = cursor.fetchone()
                 Username = row[0]
                 zapros="DELETE FROM Пользователи_Предварительный WHERE Никнейм=%s"

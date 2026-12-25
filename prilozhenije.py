@@ -1606,7 +1606,8 @@ async def otris_final_check(background_task: BackgroundTasks, Email: Annotated[s
                 subject = "Добро пожаловать в платочную вселенную!"
                 recipients = Email
                 body0 = f"Дорогой,{Username}! Добро пожаловать в Платочную вселенную!"
-                body1 ="""Регистрация успешно завершена! Теперь """
+                body1 ="""Регистрация успешно завершена! Теперь Вам доступны такие уникальные ресурсы проекта как Конструктор многослойных нарядов, платочный
+                микроблог и учебные пособия по Павловопосадским платкам"""
                 body = body0 + body1
                 background_task.add_task(pismo_privetstvije,subject, recipients, body)
                 return templates.TemplateResponse(request=request,name="registration_finished.html",context={"platoky_adress": platoky_adress,"Username": Username})

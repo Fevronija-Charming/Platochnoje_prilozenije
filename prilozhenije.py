@@ -1511,7 +1511,7 @@ async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="registration_form.html")
 @app.get("/login", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
-    return templates.TemplateResponse(request=request,name="login_form.html")
+    return templates.TemplateResponse(request=request,name="login_page.html")
 @app.post("/register-validation", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_register_validation(background_task: BackgroundTasks,request: Request,Username: str=Form(),Password:str=Form(),Password_2:str=Form(),Email:str=Form(),Telegram_link:str=Form(),Antibot:int=Form()):
     if Antibot  not in [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]:

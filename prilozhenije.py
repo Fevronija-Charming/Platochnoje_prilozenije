@@ -1618,7 +1618,7 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     password_bytes=Password.encode("utf-8")
     otpechatok=bcrypt.hashpw(password_bytes,bcrypt.gensalt(rounds=12))
     row_flash=str(otpechatok)
-    hash=row_flash[1:]
+    hash=row_flash[2:-1]
     confirmator = str(uuid.uuid4())
     polzak_predstavlenije=[Username,hash,Email,Telegram_link]
     polzak_proverka = [Username,Email,confirmator]

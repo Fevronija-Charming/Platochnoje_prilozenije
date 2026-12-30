@@ -1035,7 +1035,7 @@ async def otris_mikroblog():
         components.Link(
             components=[components.Text(text="ВЫХОД ИЗ ПРИЛОЖЕНИЯ")],
             on_click=GoToEvent(url="/gamajun/otzyv"),class_name="text-danger")
-    ],class_name="text-align: justify fs-3"),
+    ],class_name="text-align: justify fs-4"),
                             components.Heading(text="Все публикации", level=2),
                             components.Table(data=publikacii_data,
                                              columns=[DisplayLookup(field="Малое_фото", title="Малое фото",mode=DisplayMode.markdown),

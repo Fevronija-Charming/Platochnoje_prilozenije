@@ -170,6 +170,16 @@ class Publikacija_Schema(BaseModel):
     Заголовок: str = Field(min_length=5, max_length=128)
     Тематика: str = Field(min_length=5, max_length=128)
     Текст: str = Field(min_length=128, max_length=6000)
+class Publication_Schema(BaseModel):
+    Дата_публикации: str = Field(min_length=5, max_length=128)
+    Автор: str = Field(min_length=5, max_length=128)
+    Заголовок: str = Field(min_length=5, max_length=128)
+    Тематика: str = Field(min_length=5, max_length=128)
+    Начало_текста: str = Field(min_length=5, max_length=2000)
+    Малое_фото: str = Field(min_length=5, max_length=128)
+    Количество_просмотров: int
+    Количество_лайков: int
+    Количество_комментариев: int
 #platoky Zlata Olshevskaja forma 3
 class PlatochnaBaza(BaseModel):
     Название_Платка: str = Field(min_length=2, max_length=128)

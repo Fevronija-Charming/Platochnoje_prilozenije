@@ -4,27 +4,86 @@
     <meta charset="UTF-8">
     <title>Title</title>
     <link rel="stylesheet" href="https://slavonic.github.io/css/fonts.css" type="text/css">
-    <style>
-    table{
-    margin_left: 1000px;
-   font-family: "Ponomar";
-}
-</style>
 </head>
+<style>
+   h2{font-family: "Ponomar";
+        color: red;
+        margin: 0 auto;
+        padding: 0px;
+       margin-left: 300px}
+   white{font-family: "Ponomar";
+        color: white;
+        text-align: start;
+        margin: 0 auto;
+        padding: 0px;
+        margin-bottom: 0px}
+    .btn2
+    {
+height: 40px;
+font-size: 20px;
+width: 300px;
+font-family: "Ponomar";
+border-radius: 10px;
+margin-left: 80px;
+background-color: #b8dcf8;
+color: black;
+}
+        .btn
+{
+height: 40px;
+font-size: 20px;
+width: 250px;
+font-family: "Ponomar";
+border-radius: 10px;
+background-color: red;
+color: black;
+margin-top: 5px;
+margin-left: 0px;
+}
+    .centr{
+    width: 550px;
+    font-size: 24px;
+    font-family: "Ponomar";
+    text-align: center;
+    }
+.btn-vyhod
+{
+margin-left: 275px;
+height: 40px;
+font-size: 20px;
+width: 250px;
+font-family: "Ponomar";
+border-radius: 10px;
+background-color: red;
+color: black;
+margin-top: 5px;
+.btn-dviz
+{
+margin-left: 250px}
+.btnbtn{d-flex flex-row}
+</style>
 <body>
-<div>
+<header class="site-footer">
+<div class="btnbtn">
+                <input type="submit" class="btn2" name="create" value="СИНЯЯ ТЕМА">
+                <input type="submit" class="btn-vyhod" name="create" value="ВЫХОД">
+</div>
+
+<h2 class="h2"> {{Username}}, здравствуй!</h2>
+<h2 class="h2"> Чем займёмся в платочной экосистеме?</h2>
+</div>
+</header>
+<div class="table">
 <table class="table">
         <caption></caption>
         <thead>
-        <tr>
-            <th> </th>
-            <th> </th>
-            <th> </th>
         </thead>
         <tbody >
-        <tr>
+        <tr style="margin-left: 1000px">
+            <td style="color: white">
+КОНТЕНТ
+</td>
         <td class="levy" style="border: 1px solid black">
-            <br>
                         <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
@@ -36,77 +95,105 @@
                         <img
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
                         <br>
                         <img
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
             <br>
              <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
             <br>
              <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
                         <br>
 </td>
-<td style="border: 1px solid black">
-   КОНТЕНТКОНТЕНТКОНТЕНТКОНТЕНТКОНТЕНТКОНТЕНТ
+<td class="centr" style="border: 1px solid black">
+Отправиться в магазин Павловопосадских платков, шалей, аксессуаров.
+    <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Перейти в магазин">
+            </div>
+Вдохновиться чтением невероятных платочных историй
+    <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Перейти в платочный блог">
+            </div>
+Изучить образовательные пособия о Павловопосадских платков.
+    <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Перейти к образовательным ресурсам">
+            </div>
+Узнать автора и название неизвестного узора Павловопосадского платка в программе
+    <div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Отправить фото платка и узнать название и автора">
+            </div>
+Заметили неполадки в приложении, или желаете видеть что-то ещё в Платочной экосистеме
+<div class="btn-dviz">
+                <input type="submit" class="btn" name="create" value="Оставить отзыв о работе приложения">
+            </div>
 </td>
+      <!-- <td>--d-flex flex-column>-->
+            <!-- <img class="image"-->
+                    <!--src="static/menju.JPG"-->
+    <!--alt="Верхняя сорочка, голубая"-->
+    <!--width="125"-->
+    <!--height="175"-->
+    <!--loading="lazy"-->
+    <!--decoding="async">-->
+            <!--</td>-->
 <td class="levy" style="border: 1px solid black">
                     <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
 <br>
                     <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
 <br>
     <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
 <br>
     <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
 <br>
     <img class="image"
                     src="static/sirin-registration-invert.jpg"
     alt="Верхняя сорочка, голубая"
-    width="100"
-    height="150"
+    width="125"
+    height="175"
     loading="lazy"
     decoding="async">
                     </td>

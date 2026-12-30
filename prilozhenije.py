@@ -1016,11 +1016,57 @@ from templates import uzor_hudozhnika17, uzor_hudozhnika18,uzor_hudozhnika19, uz
 from templates import uzor_hudozhnika22, uzor_hudozhnika23,uzor_hudozhnika24, uzor_hudozhnika25,  uzor_hudozhnika26
 #,,uzor_hudozhnika10,uzor_hudozhnika11)
 #hudozhik_23, hudozhik_24, hudozhik_25
+from publikacija_template import publikacii_data
+@app.get("/api/gamajun/mikroblog-vse",response_model=FastUI,response_model_exclude_none=True)
+async def otris_mikroblog():
+    return components.Page(components=
+                           [    components.Navbar(start_links=[components.Link(
+        components=[components.Text(text="ПОДБОРКА МНОГОСЛОЙНЫХ ОБРАЗОВ")],
+        on_click=GoToEvent(url="/gamajun/otzyv"),class_name="text-danger gap-3"),
+                               components.Link(
+                                   components=[components.Text(text="ПОДБОРКА МНОГОСЛОЙНЫХ ОБРАЗОВ")],
+                                   on_click=GoToEvent(url="/gamajun/otzyv"), class_name="text-danger gap-6"),
+        components.Link(components=[components.Text(text="О КОНЦЕПЦИИ МНОГОСЛОЙНОСТИ")],
+                        on_click=GoToEvent(url="/gamajun/otzyv"),class_name="text-danger gap-6"),
+        components.Link(components=[components.Text(text="НА ГЛАВНУЮ")],
+                        on_click=GoToEvent(url="/gamajun/root"),class_name="text-danger gap-6"),
+                               components.Link(components=[components.Text(text="НА ГЛАВНУЮ")],
+                                               on_click=GoToEvent(url="/gamajun/root"), class_name="text-danger gap-6"),
+        components.Link(
+            components=[components.Text(text="ВЫХОД ИЗ ПРИЛОЖЕНИЯ")],
+            on_click=GoToEvent(url="/gamajun/otzyv"),class_name="text-danger")
+    ],class_name="text-align: justify fs-3"),
+                            components.Heading(text="Все публикации", level=2),
+                            components.Table(data=publikacii_data,
+                                             columns=[DisplayLookup(field="Малое_фото", title="Малое фото",mode=DisplayMode.markdown),
+                                                 DisplayLookup(field="Дата_публикации", title="Дата публикации"),
+                                                      DisplayLookup(field="Автор", title="Автор"),
+                                                      DisplayLookup(field="Заголовок", title="Заголовок",
+                                                                    mode=DisplayMode.markdown),
+                                                      DisplayLookup(field="Тематика",
+                                                                    title="Тематика",
+                                                                    mode=DisplayMode.markdown),
+                                                      DisplayLookup(field="Начало_текста",
+                                                                    title="Начало текста",
+                                                                    mode=DisplayMode.markdown),
+                                                      DisplayLookup(field="Количество_просмотров",
+                                                                    title="Количество просмотров",
+                                                                    mode=DisplayMode.markdown),
+                                                      DisplayLookup(field="Количество_лайков",
+                                                                    title="Количество лайков",
+                                                                    mode=DisplayMode.markdown),
+                                                      DisplayLookup(field="Количество_комментариев",
+                                                                    title="Количество комментариев",
+                                                                    mode=DisplayMode.markdown),
+                                                      ]), ],class_name="display: flex align-items: center fs-4 text-center")
 @app.get("/api/gamajun/mikroblog",response_model=FastUI,response_model_exclude_none=True)
 async def otris_mikroblog():
     elementy_bloga = []
     page_title = components.PageTitle(text="Платочный микроблог")
     elementy_bloga.append(page_title)
+    fotocki=components.Div(components=[components.Image(src="/static/charica1.jpg", width=340, height=520),
+                                       components.Image(src="/static/charica1.jpg", width=340, height=520),
+                                       components.Image(src="/static/charica1.jpg", width=340, height=520)],class_name="gap-3 fs-4 d-flex flex-row align-items-center")
     import psycopg2 as ps
     connection = ps.connect(host=os.getenv("DBHOST"), database=os.getenv("DBNAME"), user=os.getenv("DBUSERNAME"),
                             password=os.getenv("DBPASSWORD"), port=os.getenv("DBPORT"))
@@ -1037,7 +1083,8 @@ async def otris_mikroblog():
             zagolov_post=rjad[1]
             tekst_post = rjad[3]
             publikacija = components.Div(components=[components.Heading(text=str(zagolov_post), level=2),
-                                                   components.Paragraph(text=str(tekst_post))])
+                                                   components.Paragraph(text=str(tekst_post))], class_name="width: 1000px")
+            elementy_bloga.append(fotocki)
             elementy_bloga.append(publikacija)
         else:
             break
@@ -1511,7 +1558,8 @@ async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="registration_form.html")
 @app.get("/dashboard", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_dashboard(request: Request):
-    return templates.TemplateResponse(request=request,name="dashboard.html")
+    Username="Феврония"
+    return templates.TemplateResponse(request=request,name="dashboard.html",context={"Username": Username})
 @app.get("/login", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def otris_mnogosloy_register(request: Request):
     return templates.TemplateResponse(request=request,name="login_page.html")
@@ -1569,7 +1617,8 @@ async def otris_register_validation(background_task: BackgroundTasks,request: Re
     import uuid
     password_bytes=Password.encode("utf-8")
     otpechatok=bcrypt.hashpw(password_bytes,bcrypt.gensalt(rounds=12))
-    hash=str(otpechatok[1:])
+    row_flash=str(otpechatok)
+    hash=row_flash[1:]
     confirmator = str(uuid.uuid4())
     polzak_predstavlenije=[Username,hash,Email,Telegram_link]
     polzak_proverka = [Username,Email,confirmator]
@@ -1805,6 +1854,28 @@ async def mnogosloy_red_change(request: Request,object_to_change: Annotated[str,
 @app.get("/admin", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def admin_panel_vhod():
     return autorize_page
+from fastapi import File,UploadFile
+from typing import List
+import shutil
+os.makedirs("static",exist_ok=True)
+@app.get("/vstavka_publikacija", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def vstavka_publikacija(request: Request):
+    return templates.TemplateResponse(request=request, name="mikroblog_form.html")
+@app.post("/upload", summary="admin",tags=["admin"],response_class=HTMLResponse)
+async def vstavka_publikacija(request: Request,photo1:UploadFile=File(...),photo2:UploadFile=File(...),photo3:UploadFile=File(...),nazvanije1=Form(),nazvanije2=Form(),nazvanije3=Form()):
+    nazvanija_foto = [nazvanije1, nazvanije2, nazvanije3]
+    files=[photo1,photo2,photo3]
+    saved_files=[]
+    for i in range(3):
+        file = files[i]
+        nazvanije=nazvanija_foto[i]
+        file_extension = os.path.splitext(file.filename)[1]
+        new_filename = f"{nazvanije}{file_extension}"
+        file_path=os.path.join("static",new_filename)
+        with open(file_path,"wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        saved_files.append(new_filename)
+    print(saved_files)
 @app.post("/wrong_password", summary="admin",tags=["admin"],response_class=HTMLResponse)
 async def admin_panel_vhod():
     return wrong_password

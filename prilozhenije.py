@@ -1049,14 +1049,8 @@ async def otris_mikroblog():
                                                       DisplayLookup(field="Начало_текста",
                                                                     title="Начало текста",
                                                                     mode=DisplayMode.markdown),
-                                                      DisplayLookup(field="Количество_просмотров",
-                                                                    title="Количество просмотров",
-                                                                    mode=DisplayMode.markdown),
-                                                      DisplayLookup(field="Количество_лайков",
-                                                                    title="Количество лайков",
-                                                                    mode=DisplayMode.markdown),
-                                                      DisplayLookup(field="Количество_комментариев",
-                                                                    title="Количество комментариев",
+                                                      DisplayLookup(field="Активность_публикации",
+                                                                    title="Активность публикации",
                                                                     mode=DisplayMode.markdown),
                                                       ]), ],class_name="fs-2 text-center")
 @app.get("/api/gamajun/mikroblog",response_model=FastUI,response_model_exclude_none=True)

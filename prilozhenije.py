@@ -1052,7 +1052,7 @@ async def otris_mikroblog():
                                                       DisplayLookup(field="Активность_публикации",
                                                                     title="Активность публикации",
                                                                     mode=DisplayMode.markdown),
-                                                      ]), ],class_name="fs-2 text-center")
+                                                      ]), ],class_name="fs-5 text-center")
 @app.get("/api/gamajun/mikroblog",response_model=FastUI,response_model_exclude_none=True)
 async def otris_mikroblog():
     elementy_bloga = []
